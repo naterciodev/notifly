@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Avisos">
+<meta name="theme-color" content="#0c0a14">
+<title>Avisos — gerador de notificações</title>
+
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Avisos%22%2C%22short_name%22%3A%22Avisos%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230c0a14%22%2C%22theme_color%22%3A%220c0a14%22%2C%22start_url%22%3A%22.%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2522http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2522%2520viewBox%253D%25220%25200%2520192%2520192%2522%253E%253Crect%2520width%253D%2522192%2522%2520height%253D%2522192%2522%2520rx%253D%252242%2522%2520fill%253D%2522%2523171225%2522%252F%253E%253Ccircle%2520cx%253D%252296%2522%2520cy%253D%252284%2522%2520r%253D%252238%2522%2520fill%253D%2522none%2522%2520stroke%253D%2522%2523c9b6ff%2522%2520stroke-width%253D%252210%2522%252F%253E%253Crect%2520x%253D%252270%2522%2520y%253D%2522134%2522%2520width%253D%252252%2522%2520height%253D%252214%2522%2520rx%253D%25227%2522%2520fill%253D%2522%2523c9b6ff%2522%252F%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+
+<style>
+  :root{
+    --bg:#0c0a14;
+    --panel:#171225;
+    --panel-2:#1f1830;
+    --line:#2c2342;
+    --ink:#f3eefe;
+    --ink-dim:#a99fc4;
+    --accent:#c9b6ff;
+    --accent-deep:#7c5cff;
+    --ok:#7ee0a8;
+    --warn:#ffd27a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(120% 80% at 50% -10%, #1a1330 0%, var(--bg) 55%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:
+      calc(env(safe-area-inset-top) + 26px)
+      20px
+      calc(env(safe-area-inset-bottom) + 40px);
+    max-width:520px;margin:0 auto;
+  }
+
+  header{margin-bottom:26px}
+  .eyebrow{
+    font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;
+  }
+  h1{
+    font-size:34px;line-height:1.05;letter-spacing:-.02em;margin-top:8px;font-weight:800;
+  }
+  .sub{color:var(--ink-dim);font-size:15px;margin-top:12px;line-height:1.5}
+
+  .card{
+    background:linear-gradient(180deg,var(--panel) 0%,var(--panel-2) 100%);
+    border:1px solid var(--line);border-radius:22px;
+    padding:22px;margin-top:18px;
+  }
+
+  label{display:block;font-size:13px;color:var(--ink-dim);font-weight:600;margin-bottom:8px}
+
+  input[type=text],textarea{
+    width:100%;background:#100c1c;border:1px solid var(--line);
+    color:var(--ink);border-radius:14px;padding:14px;font-size:16px;
+    font-family:inherit;resize:none;
+  }
+  input[type=text]:focus,textarea:focus{outline:none;border-color:var(--accent-deep)}
+  .field+.field{margin-top:18px}
+
+  .imgrow{display:flex;align-items:center;gap:14px}
+  .thumb{
+    width:58px;height:58px;border-radius:14px;flex:0 0 auto;
+    background:#100c1c center/cover no-repeat;
+    border:1px solid var(--line);display:grid;place-items:center;
+    color:var(--ink-dim);font-size:24px;overflow:hidden;
+  }
+  .filebtn{
+    flex:1;background:#100c1c;border:1px dashed var(--line);
+    color:var(--accent);border-radius:14px;padding:14px;font-size:15px;
+    font-weight:600;text-align:center;cursor:pointer;
+  }
+  .filebtn:active{background:#16101f}
+  input[type=file]{display:none}
+
+  .fire{
+    width:100%;margin-top:22px;border:none;cursor:pointer;
+    background:linear-gradient(180deg,var(--accent) 0%,var(--accent-deep) 100%);
+    color:#160d33;font-weight:800;font-size:17px;letter-spacing:-.01em;
+    border-radius:16px;padding:17px;
+    box-shadow:0 10px 30px -10px var(--accent-deep);
+  }
+  .fire:active{transform:translateY(1px)}
+  .fire:disabled{opacity:.45;box-shadow:none}
+
+  .delay{display:flex;gap:8px;margin-top:16px}
+  .chip{
+    flex:1;text-align:center;background:#100c1c;border:1px solid var(--line);
+    color:var(--ink-dim);border-radius:12px;padding:11px 0;font-size:14px;font-weight:600;cursor:pointer;
+  }
+  .chip.on{border-color:var(--accent-deep);color:var(--ink);background:#1a1430}
+
+  .status{
+    margin-top:18px;font-size:14px;line-height:1.5;
+    border-radius:14px;padding:14px;border:1px solid var(--line);
+    background:#120e1f;color:var(--ink-dim);
+  }
+  .status b{color:var(--ink)}
+  .status.ok{border-color:#2f6b48;color:var(--ok)}
+  .status.warn{border-color:#7a6326;color:var(--warn)}
+
+  /* live preview of the notification */
+  .preview{margin-top:10px}
+  .ntf{
+    display:flex;gap:12px;align-items:flex-start;
+    background:rgba(40,32,60,.72);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:20px;padding:14px;
+  }
+  .ntf .ico{
+    width:42px;height:42px;border-radius:10px;flex:0 0 auto;overflow:hidden;
+    background:var(--accent-deep) center/cover no-repeat;display:grid;place-items:center;
+    color:#fff;font-weight:800;
+  }
+  .ntf .body{flex:1;min-width:0}
+  .ntf .top{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-dim)}
+  .ntf .title{font-weight:700;font-size:15px;margin-top:2px}
+  .ntf .msg{font-size:14px;color:#ded6f2;margin-top:2px;white-space:pre-wrap;word-break:break-word}
+
+  footer{margin-top:30px;font-size:12px;color:var(--ink-dim);line-height:1.6;text-align:center}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">PWA · iOS</div>
+  <h1>Gerador de avisos</h1>
+  <p class="sub">Monte uma notificação com imagem e mensagem e dispare no seu iPhone. Para receber, adicione à Tela de Início e abra pelo ícone.</p>
+</header>
+
+<div class="card">
+  <div class="field imgblock">
+    <label>Imagem (ícone do aviso)</label>
+    <div class="imgrow">
+      <div class="thumb" id="thumb">＋</div>
+      <label class="filebtn" for="file">Enviar imagem</label>
+      <input type="file" id="file" accept="image/*">
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="title">Título</label>
+    <input type="text" id="title" placeholder="Ex.: Lembrete" maxlength="60" value="Lembrete">
+  </div>
+
+  <div class="field">
+    <label for="msg">Mensagem</label>
+    <textarea id="msg" rows="3" placeholder="O que o aviso deve dizer" maxlength="240">Hora de fazer aquela pausa.</textarea>
+  </div>
+
+  <label style="margin-top:18px">Quando disparar</label>
+  <div class="delay" id="delay">
+    <div class="chip on" data-s="0">Agora</div>
+    <div class="chip" data-s="5">5s</div>
+    <div class="chip" data-s="30">30s</div>
+    <div class="chip" data-s="60">1min</div>
+  </div>
+
+  <button class="fire" id="fire">Disparar aviso</button>
+
+  <div class="status" id="status">Toque em <b>Disparar aviso</b>. Na primeira vez o iPhone vai pedir permissão.</div>
+</div>
+
+<div class="preview">
+  <label style="margin:16px 4px 0">Prévia</label>
+  <div class="ntf">
+    <div class="ico" id="pvIco">A</div>
+    <div class="body">
+      <div class="top"><span>AVISOS</span><span>agora</span></div>
+      <div class="title" id="pvTitle">Lembrete</div>
+      <div class="msg" id="pvMsg">Hora de fazer aquela pausa.</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Notificações locais. Só funciona instalado (Compartilhar → Adicionar à Tela de Início), iOS 16.4+.<br>
+  Os dados ficam só no seu aparelho.
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+let imgData = null;       // dataURL da imagem
+let delay = 0;            // segundos
+let timers = [];
+
+// ---- Service worker (necessário pro PWA / notificações no iOS) ----
+const SW = `
+self.addEventListener('install', e => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.type === 'notify') {
+    self.registration.showNotification(d.title || 'Aviso', {
+      body: d.body || '',
+      icon: d.icon || undefined,
+      badge: d.icon || undefined,
+      tag: 'aviso-' + Date.now()
+    });
+  }
+});`;
+let swReg = null;
+if ('serviceWorker' in navigator){
+  const blob = new Blob([SW], {type:'text/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob))
+    .then(r => { swReg = r; })
+    .catch(()=>{});
+}
+
+// ---- Upload de imagem ----
+$('#file').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    imgData = fr.result;
+    $('#thumb').style.backgroundImage = `url(${imgData})`;
+    $('#thumb').textContent = '';
+    $('#pvIco').style.backgroundImage = `url(${imgData})`;
+    $('#pvIco').textContent = '';
+  };
+  fr.readAsDataURL(f);
+});
+
+// ---- Prévia ao vivo ----
+const syncPreview = () => {
+  const t = $('#title').value.trim() || 'Aviso';
+  const m = $('#msg').value.trim();
+  $('#pvTitle').textContent = t;
+  $('#pvMsg').textContent = m;
+  if(!imgData) $('#pvIco').textContent = (t[0]||'A').toUpperCase();
+};
+$('#title').addEventListener('input', syncPreview);
+$('#msg').addEventListener('input', syncPreview);
+
+// ---- Seleção de atraso ----
+$('#delay').addEventListener('click', e => {
+  const c = e.target.closest('.chip');
+  if(!c) return;
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on');
+  delay = parseInt(c.dataset.s,10);
+});
+
+// ---- Status helper ----
+const setStatus = (html, kind='') => {
+  const el = $('#status');
+  el.className = 'status' + (kind?' '+kind:'');
+  el.innerHTML = html;
+};
+
+// ---- Disparo ----
+$('#fire').addEventListener('click', async () => {
+  const title = $('#title').value.trim() || 'Aviso';
+  const body  = $('#msg').value.trim();
+
+  if (!('Notification' in window)){
+    setStatus('Este aparelho/navegador não suporta notificações. No iPhone, abra pelo <b>ícone instalado</b> (Adicionar à Tela de Início).', 'warn');
+    return;
+  }
+
+  let perm = Notification.permission;
+  if (perm !== 'granted'){
+    perm = await Notification.requestPermission();
+  }
+  if (perm !== 'granted'){
+    setStatus('Permissão negada. Ative em Ajustes → Avisos → Notificações.', 'warn');
+    return;
+  }
+
+  const fireOne = () => {
+    if (swReg && swReg.active){
+      swReg.active.postMessage({type:'notify', title, body, icon: imgData});
+    } else if (navigator.serviceWorker && navigator.serviceWorker.controller){
+      navigator.serviceWorker.controller.postMessage({type:'notify', title, body, icon: imgData});
+    } else {
+      try { new Notification(title, {body, icon: imgData||undefined}); } catch(_){}
+    }
+  };
+
+  if (delay === 0){
+    fireOne();
+    setStatus('Aviso disparado. <b>Saia do app</b> pra ver na tela de bloqueio.', 'ok');
+  } else {
+    setStatus(`Agendado para <b>${delay}s</b>. Mantenha o app aberto até lá.`, 'ok');
+    const id = setTimeout(()=>{ fireOne(); setStatus('Aviso disparado.', 'ok'); }, delay*1000);
+    timers.push(id);
+  }
+});
+
+syncPreview();
+</script>
+</body>
+</html>
